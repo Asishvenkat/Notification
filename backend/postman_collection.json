@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "Alerting Platform API",
+    "description": "Complete API collection for testing the alerting platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "user_token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"user\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login User (John)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "url": "{{base_url}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": "{{base_url}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Alerts",
+      "item": [
+        {
+          "name": "Create Organization Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{admin_token}}"}
+            ],
+            "url": "{{base_url}}/admin/alerts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"System Maintenance\",\n  \"message\": \"Scheduled maintenance tonight from 2-4 AM\",\n  \"severity\": \"Warning\",\n  \"deliveryType\": \"InApp\",\n  \"visibilityType\": \"Organization\",\n  \"targetOrganization\": \"default-org\",\n  \"reminderEnabled\": true,\n  \"reminderFrequencyHours\": 2,\n  \"expiryTime\": \"2025-10-10T00:00:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Team Alert",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{admin_token}}"}
+            ],
+            "url": "{{base_url}}/admin/alerts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sprint Planning\",\n  \"message\": \"Sprint planning meeting tomorrow at 10 AM\",\n  \"severity\": \"Info\",\n  \"deliveryType\": \"InApp\",\n  \"visibilityType\": \"Team\",\n  \"targetTeams\": [\"TEAM_ID_HERE\"],\n  \"reminderEnabled\": true,\n  \"expiryTime\": \"2025-10-10T00:00:00.000Z\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get All Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": "{{base_url}}/admin/alerts"
+          }
+        },
+        {
+          "name": "Get Alerts - Filtered by Severity",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": "{{base_url}}/admin/alerts?severity=Critical"
+          }
+        },
+        {
+          "name": "Get Alert by ID",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": "{{base_url}}/admin/alerts/ALERT_ID_HERE"
+          }
+        },
+        {
+          "name": "Update Alert",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {"key": "Content-Type", "value": "application/json"},
+              {"key": "Authorization", "value": "Bearer {{admin_token}}"}
+            ],
+            "url": "{{base_url}}/admin/alerts/ALERT_ID_HERE",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Title\",\n  \"severity\": \"Critical\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Archive Alert",
+          "request": {
+            "method": "DELETE",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": "{{base_url}}/admin/alerts/ALERT_ID_HERE"
+          }
+        },
+        {
+          "name": "Trigger Alert Manually",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": "{{base_url}}/admin/alerts/ALERT_ID_HERE/trigger"
+          }
+        }
+      ]
+    },
+    {
+      "name": "User - Alerts",
+      "item": [
+        {
+          "name": "Get My Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": "{{base_url}}/user/alerts"
+          }
+        },
+        {
+          "name": "Mark Alert as Read",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": "{{base_url}}/user/alerts/ALERT_ID_HERE/read"
+          }
+        },
+        {
+          "name": "Mark Alert as Unread",
+          "request": {
+            "method": "PUT",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": "{{base_url}}/user/alerts/ALERT_ID_HERE/unread"
+          }
+        },
+        {
+          "name": "Snooze Alert",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": "{{base_url}}/user/alerts/ALERT_ID_HERE/snooze"
+          }
+        },
+        {
+          "name": "Get Snoozed Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{user_token}}"}],
+            "url": "{{base_url}}/user/alerts/snoozed"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Analytics",
+      "item": [
+        {
+          "name": "Get System Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": "{{base_url}}/analytics"
+          }
+        },
+        {
+          "name": "Get Alert Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{admin_token}}"}],
+            "url": "{{base_url}}/analytics/alerts/ALERT_ID_HERE"
+          }
+        }
+      ]
+    }
+  ]
+}
